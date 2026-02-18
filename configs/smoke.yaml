@@ -1,0 +1,89 @@
+project:
+  name: marco-matryoshka-retrieval
+  title: Latency-Constrained Matryoshka Dense Retrieval on MS MARCO Passage Ranking
+
+paths:
+  data_dir: data
+  artifacts_dir: artifacts
+
+data:
+  mode: smoke
+  seed: 123
+  teacher:
+    enabled: false
+  smoke:
+    seed: 123
+    corpus_size: 128
+    query_count: 64
+
+training:
+  seed: 123
+  deterministic: true
+  epochs: 2
+  batch_size: 16
+  num_workers: 0
+  lr: 0.001
+  weight_decay: 0.01
+  max_steps: 60
+  max_train_rows: 512
+  temperature: 0.07
+  distill_weight: 0.2
+  distill_temperature: 1.0
+  matryoshka_dims: [256, 128, 64, 32]
+  encoder:
+    type: hash
+    vocab_size: 50000
+    max_length: 128
+
+evaluation:
+  topk: 1000
+  batch_size: 64
+  use_faiss: false
+  embedding_dims: [256, 128, 64, 32]
+  bootstrap_samples: 300
+  bootstrap_seed: 123
+  target_recall: 0.95
+
+experiments:
+  baseline_names:
+    - baseline_bm25
+    - baseline_vanilla_biencoder
+  train_set:
+    - baseline_vanilla_biencoder
+    - full_matryoshka_distilled
+    - ablation_no_matryoshka
+    - ablation_no_distillation
+    - ablation_random_negatives
+  eval_set:
+    - baseline_bm25
+    - baseline_vanilla_biencoder
+    - full_matryoshka_distilled
+    - ablation_no_matryoshka
+    - ablation_no_distillation
+    - ablation_random_negatives
+  definitions:
+    baseline_vanilla_biencoder:
+      use_matryoshka: false
+      use_distillation: false
+      negatives: hard
+      embedding_dim: 256
+    full_matryoshka_distilled:
+      use_matryoshka: true
+      use_distillation: true
+      negatives: hard
+      embedding_dim: 256
+    ablation_no_matryoshka:
+      use_matryoshka: false
+      use_distillation: true
+      negatives: hard
+      embedding_dim: 256
+    ablation_no_distillation:
+      use_matryoshka: true
+      use_distillation: false
+      negatives: hard
+      embedding_dim: 256
+    ablation_random_negatives:
+      use_matryoshka: true
+      use_distillation: true
+      negatives: random
+      embedding_dim: 256
